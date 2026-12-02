@@ -2,6 +2,7 @@ import axios from "axios";
 import type { AxiosInstance, InternalAxiosRequestConfig } from "axios";
 
 const api: AxiosInstance = axios.create({
+  // Set in .env.development, e.g. http://localhost:8222/v1/api/ (the API gateway)
   baseURL: import.meta.env.VITE_BASE_URL as string,
 });
 

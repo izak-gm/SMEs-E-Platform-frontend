@@ -24,7 +24,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     try {
       const decoded = jwtDecode<{
         email: string;
-        id: number;
+        id: string; // UUID from auth-service
         roles?: UserRole[];
       }>(token);
 
