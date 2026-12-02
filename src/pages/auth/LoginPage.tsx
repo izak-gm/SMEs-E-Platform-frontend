@@ -16,13 +16,12 @@ import {
 } from "@/components/ui/card";
 import type { LoginFormData } from "@/components/auth/schemas/auth-schema";
 import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { PasswordInput } from "@/components/ui/common-ui/PasswordInput";
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [_error, setError] = useState<string | null>(null);
-  const { toast } = useToast();
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const { login } = useAuth(); // Get login from AuthContext
@@ -37,24 +36,12 @@ export default function LoginPage() {
     setIsLoading(true);
     setError(null);
     try {
+      // AuthContext shows the success/error toast and stores the token
       await login(data.email, data.password);
-
-      toast({
-        title: "Success",
-        description: "Logged in successfully!",
-        variant: "success",
-      });
-
+      navigate("/dashboard", { replace: true });
     } catch (err) {
-      console.log("Catch:", JSON.stringify(err));
-      setError("Invalid email or password");
-      toast({
-        variant: "error",
-        title: "Error",
-        description: "Login failed. Please check your credentials.",
-      });
+      setError(err instanceof Error ? err.message : "Invalid email or password");
     } finally {
-      console.log("Finally:", "Error");
       setIsLoading(false);
     }
   };
@@ -116,6 +103,11 @@ export default function LoginPage() {
                 </span>
               )}
             </div>
+            {error && (
+              <Alert variant="destructive">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
           </CardContent>
           <CardFooter className="flex flex-col gap-2">
             <Button className="w-full" type="submit" disabled={isLoading}>
