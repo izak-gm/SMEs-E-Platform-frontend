@@ -25,8 +25,8 @@ const AppRoutes = () => {
   return (
     <Routes>
       {/* Public routes */}
-      
-      <Route path="/" element={<HomePage />} />
+      {/* ProtectedRoute sends signed-out users to "/", so send them on to sign-in */}
+      <Route path="/" element={<Navigate to="/signin" replace />} />
       <Route path="/signin" element={<SigninWrapper />} />
       <Route path="/signup" element={<SignupWrapper />} />
 
@@ -112,6 +112,9 @@ const AppRoutes = () => {
           }
         />
       </Route>
+
+      {/* Unknown URLs */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 };

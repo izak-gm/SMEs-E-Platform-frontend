@@ -14,9 +14,7 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import type { AxiosError } from "axios";
 import { useEffect, useState } from "react";
-import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/components/auth/contexts/AuthContext";
 import { PasswordInput } from "@/components/ui/common-ui/PasswordInput";
 import RequirementItem from "./utils/RequirementItem";
@@ -31,8 +29,7 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-  const { toast } = useToast();
-  const { registeruser } = useAuth(); // Get login from AuthContext
+  const { registeruser } = useAuth();
 
   const [requirements, setRequirements] = useState({
     length: false,
@@ -53,25 +50,14 @@ export default function RegisterPage() {
 
   const onSubmit = async (data: RegisterFormData) => {
     setIsLoading(true);
+    setError("");
     try {
-      await registeruser(data.email,data.password);
-      navigate("/dashboard");
+      // AuthContext shows the toast, stores the token and signs the new user in.
+      // Its error message already uses the backend's text (e.g. email already exists).
+      await registeruser(data.email, data.password);
+      navigate("/dashboard", { replace: true });
     } catch (err) {
-      let errorMessage = "An error occurred. Please try again";
-      if ((err as AxiosError<{ message: string }>)?.response?.data?.message) {
-        errorMessage =
-          (err as AxiosError<{ message: string }>).response?.data?.message ||
-          errorMessage;
-      } else if (err instanceof Error) {
-        errorMessage = err.message;
-      }
-
-      setError(errorMessage);
-      toast({
-        title: "Uh oh! Something went wrong.",
-        description: errorMessage,
-        variant: "error",
-      });
+      setError(err instanceof Error ? err.message : "An error occurred. Please try again");
     } finally {
       setIsLoading(false);
     }
@@ -244,6 +230,7 @@ export default function RegisterPage() {
               {isLoading ? "Registering..." : "Register"}
             </Button>
             <Button
+              type="button" // inside the form: without this it would submit the form
               variant="outline"
               className="w-full"
               onClick={() => navigate("/signin")}

@@ -22,9 +22,10 @@
       "@/*": ["src/*"]
     },
 
-    "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true
+    // Type-check only: Vite produces the real build in dist/. Without noEmit, `tsc -b`
+    // writes .js/.d.ts files next to every source file in src/.
+    "noEmit": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo"
   },
   "include": ["src"],
   "references": [{ "path": "./tsconfig.node.json" }]
